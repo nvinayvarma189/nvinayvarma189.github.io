@@ -14,7 +14,7 @@
 @import "tags.css";
 @import "til.css";
 @import "table.css";
-@import "projects.css";
+@import "work-log.css";
 
 body {
   font-family: var(--font-base);

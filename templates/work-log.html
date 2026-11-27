@@ -1,0 +1,22 @@
+{% extends "page.html" %}
+
+{% block body_class %}page-work-log{% endblock %}
+
+{% block content %}
+
+<h1>{{ page.title }}</h1>
+
+<div class="work-log-grid">
+    {% for item in page.extra.entries %}
+    <a class="work-log-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+        <div class="work-log-header">
+            <h2 class="work-log-title">{{ item.title }}</h2>
+            <span class="work-log-date">{{ item.date }}</span>
+        </div>
+        <p class="work-log-summary">{{ item.summary }}</p>
+        <span class="work-log-watch">check it out</span>
+    </a>
+    {% endfor %}
+</div>
+
+{% endblock content %}
