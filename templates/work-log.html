@@ -4,19 +4,48 @@
 
 {% block content %}
 
-<h1>{{ page.title }}</h1>
+<div class="work-log-heading">
+    <h1>{{ page.title }}</h1>
+    <div class="work-log-filter" hidden>
+        <button type="button" class="work-log-filter-button" aria-expanded="false" aria-controls="work-log-filter-list" aria-label="Filter work log">
+            <span class="work-log-filter-value">Filter</span>
+        </button>
+        <div class="work-log-filter-menu" id="work-log-filter-list" hidden>
+            <button type="button" class="work-log-filter-clear">All posts</button>
+            <div class="work-log-filter-rule"></div>
+            <label class="work-log-filter-option"><input type="checkbox" value="Highlights" class="work-log-highlights-only"> Highlights</label>
+            <div class="work-log-filter-rule"></div>
+            <label class="work-log-filter-option"><input type="checkbox" value="Job" data-group="context"> Job</label>
+            <label class="work-log-filter-option"><input type="checkbox" value="Personal" data-group="context"> Personal</label>
+            <div class="work-log-filter-rule"></div>
+            <label class="work-log-filter-option"><input type="checkbox" value="Design engineering" data-group="theme"> Design engineering</label>
+            <label class="work-log-filter-option"><input type="checkbox" value="Agents" data-group="theme"> Agents</label>
+            <label class="work-log-filter-option"><input type="checkbox" value="Product engineering" data-group="theme"> Product engineering</label>
+            <label class="work-log-filter-option"><input type="checkbox" value="Infrastructure" data-group="theme"> Infrastructure</label>
+        </div>
+    </div>
+</div>
 
 <div class="work-log-grid">
     {% for item in page.extra.entries %}
-    <a class="work-log-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+    {% set is_highlight = item.highlight | default(value=false) %}
+    {# NOTE: Keep the highlight label, metadata, and direct source link together so readers can identify and follow highlights without JavaScript. #}
+    <a class="work-log-card" data-highlight="{{ is_highlight }}" data-tags="{{ item.context }}|{{ item.tags | join(sep='|') }}{% if is_highlight %}|Highlight{% endif %}" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
         <div class="work-log-header">
             <h2 class="work-log-title">{{ item.title }}</h2>
-            <span class="work-log-date">{{ item.date }}</span>
+            {% if is_highlight %}<span class="work-log-highlight">Highlight</span>{% endif %}
         </div>
         <p class="work-log-summary">{{ item.summary }}</p>
-        <span class="work-log-watch">check it out</span>
+        {# Tags stay in the HTML for scrapers. A post can carry several, so they stay off the card. #}
+        <span class="work-log-tags" aria-hidden="true">{{ item.context }}{% for tag in item.tags %}, {{ tag }}{% endfor %}</span>
+        <div class="work-log-footer">
+            <span class="work-log-date">{{ item.date }}</span>
+            <span class="work-log-watch">View on X</span>
+        </div>
     </a>
     {% endfor %}
 </div>
+<p class="work-log-empty" role="status"></p>
+<script src="{{ get_url(path="js/work-log.js", trailing_slash=false) | safe }}"></script>
 
 {% endblock content %}

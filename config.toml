@@ -160,9 +160,9 @@ include_content = true
 # Put all your custom variables here
 menu_links = [
     { url = "$BASE_URL/", name = "Home" },
+    { url = "$BASE_URL/work-log/", name = "Work Log" },
     { url = "$BASE_URL/posts/", name = "Blog" },
     { url = "$BASE_URL/til/", name = "TIL" },
-    { url = "$BASE_URL/work-log/", name = "Work Log" },
     { url = "$BASE_URL/books/", name = "Books" },
     { url = "$BASE_URL/categories/", name = "Categories" },
 ]
