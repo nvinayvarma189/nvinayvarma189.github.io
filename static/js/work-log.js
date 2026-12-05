@@ -1,17 +1,56 @@
 (function () {
+  var controls = document.querySelector(".work-log-controls");
   var root = document.querySelector(".work-log-filter");
-  if (!root) return;
+  if (!controls || !root) return;
 
-  var highlights = root.querySelector(".work-log-highlights-only");
+  var highlights = controls.querySelector(".work-log-highlights-only");
+  var highlightsLink = controls.querySelector(".work-log-highlights a");
   var button = root.querySelector(".work-log-filter-button");
   var value = root.querySelector(".work-log-filter-value");
   var menu = root.querySelector(".work-log-filter-menu");
-  var clearButton = root.querySelector(".work-log-filter-clear");
   var boxes = Array.prototype.slice.call(menu.querySelectorAll("input[type='checkbox']"));
   var cards = Array.prototype.slice.call(document.querySelectorAll(".work-log-card"));
   var empty = document.querySelector(".work-log-empty");
 
-  // NOTE: Highlights narrow the selected categories. Within each category group, checks broaden the match.
+  // NOTE: Highlights stays out of the tag groups. Both go in the query so a copied link reopens the same view.
+  function highlightsFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has("highlights")) return false;
+    var flag = (params.get("highlights") || "").toLowerCase();
+    return flag !== "0" && flag !== "false";
+  }
+
+  function tagsFromUrl() {
+    var wanted = [];
+    new URLSearchParams(window.location.search).getAll("tags").forEach(function (value) {
+      value.split(",").forEach(function (part) {
+        var tag = part.trim().toLowerCase();
+        if (tag) wanted.push(tag);
+      });
+    });
+    return wanted;
+  }
+
+  function applyTagsFromUrl() {
+    var wanted = tagsFromUrl();
+    boxes.forEach(function (box) {
+      box.checked = wanted.indexOf(box.value.toLowerCase()) !== -1;
+    });
+  }
+
+  function syncUrl() {
+    var url = new URL(window.location.href);
+    url.searchParams.delete("highlights");
+    url.searchParams.delete("tags");
+    if (highlights.checked) url.searchParams.set("highlights", "1");
+    boxes.forEach(function (box) {
+      if (box.checked) url.searchParams.append("tags", box.value);
+    });
+    var next = url.pathname + url.search + url.hash;
+    var current = window.location.pathname + window.location.search + window.location.hash;
+    if (next !== current) history.replaceState(null, "", next);
+  }
+
   function apply() {
     var chosen = boxes.filter(function (box) { return box.checked; });
     var contexts = chosen.filter(function (box) { return box.getAttribute("data-group") === "context"; }).map(function (box) { return box.value; });
@@ -28,18 +67,17 @@
       if (match) shown += 1;
     });
 
-    if (empty) empty.textContent = shown ? "" : "No posts match these filters.";
+    if (empty) empty.textContent = shown ? "" : "No posts match.";
     var selections = chosen.map(function (box) { return box.value; }).join(", ");
-    value.textContent = selections || "Filter";
+    value.textContent = selections || "Tags";
     button.classList.toggle("is-active", chosen.length > 0);
-    button.setAttribute("aria-label", selections ? "Filter work log, " + selections : "Filter work log");
-    clearButton.classList.toggle("is-current", chosen.length === 0);
+    button.setAttribute("aria-label", selections ? "Tags, " + selections : "Tags");
   }
 
   function openMenu() {
     menu.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    (boxes.filter(function (box) { return box.checked; })[0] || clearButton).focus();
+    (boxes.filter(function (box) { return box.checked; })[0] || boxes[0]).focus();
   }
 
   function closeMenu(restoreFocus) {
@@ -60,13 +98,20 @@
     }
   });
 
-  clearButton.addEventListener("click", function () {
-    boxes.forEach(function (box) { box.checked = false; });
+  controls.addEventListener("change", function () {
     apply();
-    closeMenu(true);
+    syncUrl();
   });
 
-  root.addEventListener("change", apply);
+  if (highlightsLink) {
+    highlightsLink.addEventListener("click", function (event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      highlights.checked = !highlights.checked;
+      apply();
+      syncUrl();
+    });
+  }
 
   menu.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
@@ -79,6 +124,9 @@
     if (!root.contains(event.target) && !menu.hidden) closeMenu(false);
   });
 
+  highlights.checked = highlightsFromUrl();
+  applyTagsFromUrl();
   apply();
-  root.hidden = false;
+  document.documentElement.classList.remove("work-log-highlights-pending");
+  controls.hidden = false;
 })();

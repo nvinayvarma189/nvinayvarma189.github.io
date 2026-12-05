@@ -6,25 +6,42 @@
 
 <div class="work-log-heading">
     <h1>{{ page.title }}</h1>
-    <div class="work-log-filter" hidden>
-        <button type="button" class="work-log-filter-button" aria-expanded="false" aria-controls="work-log-filter-list" aria-label="Filter work log">
-            <span class="work-log-filter-value">Filter</span>
-        </button>
-        <div class="work-log-filter-menu" id="work-log-filter-list" hidden>
-            <button type="button" class="work-log-filter-clear">All posts</button>
-            <div class="work-log-filter-rule"></div>
-            <label class="work-log-filter-option"><input type="checkbox" value="Highlights" class="work-log-highlights-only"> Highlights</label>
-            <div class="work-log-filter-rule"></div>
-            <label class="work-log-filter-option"><input type="checkbox" value="Job" data-group="context"> Job</label>
-            <label class="work-log-filter-option"><input type="checkbox" value="Personal" data-group="context"> Personal</label>
-            <div class="work-log-filter-rule"></div>
-            <label class="work-log-filter-option"><input type="checkbox" value="Design engineering" data-group="theme"> Design engineering</label>
-            <label class="work-log-filter-option"><input type="checkbox" value="Agents" data-group="theme"> Agents</label>
-            <label class="work-log-filter-option"><input type="checkbox" value="Product engineering" data-group="theme"> Product engineering</label>
-            <label class="work-log-filter-option"><input type="checkbox" value="Infrastructure" data-group="theme"> Infrastructure</label>
+    {# NOTE: Highlights is its own control. It narrows the log without being one of the tags, which a post can carry several of. #}
+    <div class="work-log-controls" hidden>
+        <label class="work-log-highlights">
+            <input type="checkbox" class="work-log-highlights-only">
+            {# NOTE: This href is the shareable highlights view. Copying it opens the log with only those posts selected. #}
+            <a href="?highlights=1">Highlights</a>
+        </label>
+        <div class="work-log-filter">
+            <button type="button" class="work-log-filter-button" aria-expanded="false" aria-controls="work-log-filter-list" aria-label="Tags">
+                <span class="work-log-filter-value">Tags</span>
+            </button>
+            <div class="work-log-filter-menu" id="work-log-filter-list" hidden>
+                <label class="work-log-filter-option"><input type="checkbox" value="Job" data-group="context"> Job</label>
+                <label class="work-log-filter-option"><input type="checkbox" value="Personal" data-group="context"> Personal</label>
+                <div class="work-log-filter-rule"></div>
+                <label class="work-log-filter-option"><input type="checkbox" value="Design engineering" data-group="theme"> Design engineering</label>
+                <label class="work-log-filter-option"><input type="checkbox" value="Agents" data-group="theme"> Agents</label>
+                <label class="work-log-filter-option"><input type="checkbox" value="Product engineering" data-group="theme"> Product engineering</label>
+                <label class="work-log-filter-option"><input type="checkbox" value="Infrastructure" data-group="theme"> Infrastructure</label>
+            </div>
         </div>
     </div>
 </div>
+
+{# NOTE: Run before the cards paint so a shared ?highlights=1 link does not flash the rest of the log. #}
+<script>
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (!params.has("highlights")) return;
+        var flag = (params.get("highlights") || "").toLowerCase();
+        if (flag === "0" || flag === "false") return;
+        document.documentElement.classList.add("work-log-highlights-pending");
+        var box = document.querySelector(".work-log-highlights-only");
+        if (box) box.checked = true;
+    })();
+</script>
 
 <div class="work-log-grid">
     {% for item in page.extra.entries %}
@@ -40,11 +57,46 @@
         <span class="work-log-tags" aria-hidden="true">{{ item.context }}{% for tag in item.tags %}, {{ tag }}{% endfor %}</span>
         <div class="work-log-footer">
             <span class="work-log-date">{{ item.date }}</span>
-            <span class="work-log-watch">View on X</span>
+            <span class="work-log-watch">Check it out</span>
         </div>
     </a>
     {% endfor %}
 </div>
+{# NOTE: Mirrors the match in work-log.js so a shared highlights or tags link does not flash the unfiltered log. #}
+<script>
+    (function () {
+        var params = new URLSearchParams(window.location.search);
+        var highlightsOn = params.has("highlights");
+        if (highlightsOn) {
+            var flag = (params.get("highlights") || "").toLowerCase();
+            if (flag === "0" || flag === "false") highlightsOn = false;
+        }
+        var wanted = [];
+        params.getAll("tags").forEach(function (value) {
+            value.split(",").forEach(function (part) {
+                var tag = part.trim().toLowerCase();
+                if (tag) wanted.push(tag);
+            });
+        });
+        var inputs = document.querySelectorAll(".work-log-filter-option input");
+        var contexts = [];
+        var themes = [];
+        Array.prototype.forEach.call(inputs, function (input) {
+            var on = wanted.indexOf(input.value.toLowerCase()) !== -1;
+            input.checked = on;
+            if (!on) return;
+            (input.getAttribute("data-group") === "context" ? contexts : themes).push(input.value);
+        });
+        if (!highlightsOn && !contexts.length && !themes.length) return;
+        Array.prototype.forEach.call(document.querySelectorAll(".work-log-card"), function (card) {
+            var tags = (card.getAttribute("data-tags") || "").split("|");
+            var contextOk = !contexts.length || contexts.some(function (item) { return tags.indexOf(item) !== -1; });
+            var themeOk = !themes.length || themes.some(function (item) { return tags.indexOf(item) !== -1; });
+            var highlightOk = !highlightsOn || card.getAttribute("data-highlight") === "true";
+            card.hidden = !(contextOk && themeOk && highlightOk);
+        });
+    })();
+</script>
 <p class="work-log-empty" role="status"></p>
 <script src="{{ get_url(path="js/work-log.js", trailing_slash=false) | safe }}"></script>
 
