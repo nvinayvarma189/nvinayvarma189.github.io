@@ -1,0 +1,320 @@
+.work-log-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 30px 0 32px;
+}
+
+.work-log-heading h1 {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.work-log-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 65%;
+  position: relative;
+  top: 1rem;
+}
+
+.work-log-controls[hidden] {
+  display: none;
+}
+
+.work-log-highlights {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  color: #918e89;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.work-log-highlights input {
+  margin: 0;
+  accent-color: var(--primary);
+  color-scheme: dark;
+}
+
+.work-log-highlights:has(input:checked) {
+  color: var(--primary);
+}
+
+.work-log-highlights a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-log-highlights a:hover,
+.work-log-highlights a:focus-visible {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Shared ?highlights=1 hides the rest before work-log.js takes over the filter. */
+html.work-log-highlights-pending .work-log-card[data-highlight="false"] {
+  display: none;
+}
+
+.work-log-filter {
+  position: relative;
+  min-width: 0;
+}
+
+.work-log-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #918e89;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  appearance: none;
+}
+
+.work-log-filter-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-log-filter-button::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.1em) rotate(45deg);
+}
+
+.work-log-filter-button:hover,
+.work-log-filter-button[aria-expanded="true"] {
+  color: #ffffff;
+}
+
+.work-log-filter-button.is-active {
+  color: var(--primary);
+}
+
+.work-log-filter-button:focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.work-log-filter-menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 2;
+  min-width: 12.5rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: #1b1e1f;
+  border: 1px solid #272b2d;
+  border-radius: 8px;
+}
+
+.work-log-filter-menu[hidden] {
+  display: none;
+}
+
+.work-log-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  /* The page is content-box, so width 100% plus padding would paint the hover past the menu edge. */
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: #a6a29c;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.work-log-filter-option:hover,
+.work-log-filter-option:focus-within {
+  background: #202426;
+  color: #ffffff;
+  outline: none;
+}
+
+.work-log-filter-option input {
+  margin: 0;
+  accent-color: var(--primary);
+  color-scheme: dark;
+}
+
+.work-log-filter-option:has(input:checked) {
+  color: var(--primary);
+}
+
+.work-log-filter-menu .work-log-filter-rule {
+  height: 1px;
+  margin: 0.3rem 0.7rem;
+  background: #272b2d;
+}
+
+.work-log-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+  /* Keeps the last row off the footer rule. */
+  margin-bottom: 2.5rem;
+}
+
+/* Author display:flex beats the browser's [hidden] rule, so filtered cards would stay on the grid. */
+.work-log-card[hidden] {
+  display: none;
+}
+
+.work-log-card {
+  --work-log-card-top-inset: 1.1rem;
+  --work-log-card-inset: 1.2rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--work-log-card-top-inset) var(--work-log-card-inset) 0.8rem;
+  background: #1b1e1f;
+  border: 1px solid #272b2d;
+  border-radius: 8px;
+  color: var(--text-color);
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Override typography.css global a:hover underline so cards stay quiet on hover. */
+.work-log-card:is(:hover, :focus-visible) {
+  text-decoration: none;
+  background: #202426;
+  border-color: #363c3e;
+}
+
+.work-log-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.work-log-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.work-log-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--text-color);
+  transition: color 150ms ease;
+}
+
+.work-log-card:is(:hover, :focus-visible) .work-log-title {
+  color: #ffffff;
+}
+
+.work-log-highlight {
+  align-self: flex-start;
+  flex-shrink: 0;
+  /* NOTE: Dock to the corner while reserving room beside wrapped titles. */
+  margin-block-start: calc(-1 * var(--work-log-card-top-inset));
+  margin-inline-end: calc(-1 * var(--work-log-card-inset));
+  padding: 0.22rem 0.65rem;
+  border-radius: 0 7px 0 5px;
+  background: var(--primary);
+  color: var(--bg-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.work-log-summary {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: #a6a29c;
+}
+
+/* Off-screen rather than display:none so the words remain in the document text. */
+.work-log-tags {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.work-log-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  /* NOTE: Keep dates aligned at the bottom of each row with room after long summaries. */
+  margin-top: auto;
+  padding-top: 0.9rem;
+  line-height: 1.4;
+}
+
+.work-log-date {
+  font-size: 0.8rem;
+  color: #918e89;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-log-watch {
+  font-size: 0.75rem;
+  color: var(--primary);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.work-log-card:is(:hover, :focus-visible) .work-log-watch {
+  opacity: 1;
+}
+
+.work-log-empty {
+  margin: 0;
+  color: #a6a29c;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .work-log-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-log-card,
+  .work-log-title,
+  .work-log-watch {
+    transition: none;
+  }
+}
