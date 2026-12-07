@@ -46,8 +46,8 @@
 <div class="work-log-grid">
     {% for item in page.extra.entries %}
     {% set is_highlight = item.highlight | default(value=false) %}
-    {# NOTE: Keep the highlight label, metadata, and direct source link together so readers can identify and follow highlights without JavaScript. #}
-    <a class="work-log-card" data-highlight="{{ is_highlight }}" data-tags="{{ item.context }}|{{ item.tags | join(sep='|') }}{% if is_highlight %}|Highlight{% endif %}" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+    {# NOTE: The card used to be the link, so selecting the title or summary left the log. Only "Check it out" opens the post. #}
+    <div class="work-log-card" data-highlight="{{ is_highlight }}" data-tags="{{ item.context }}|{{ item.tags | join(sep='|') }}{% if is_highlight %}|Highlight{% endif %}">
         <div class="work-log-header">
             <h2 class="work-log-title">{{ item.title }}</h2>
             {% if is_highlight %}<span class="work-log-highlight">Highlight</span>{% endif %}
@@ -57,9 +57,9 @@
         <span class="work-log-tags" aria-hidden="true">{{ item.context }}{% for tag in item.tags %}, {{ tag }}{% endfor %}</span>
         <div class="work-log-footer">
             <span class="work-log-date">{{ item.date }}</span>
-            <span class="work-log-watch">Check it out</span>
+            <a class="work-log-watch" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Check it out</a>
         </div>
-    </a>
+    </div>
     {% endfor %}
 </div>
 {# NOTE: Mirrors the match in work-log.js so a shared highlights or tags link does not flash the unfiltered log. #}

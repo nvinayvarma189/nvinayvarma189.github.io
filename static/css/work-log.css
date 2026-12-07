@@ -200,20 +200,12 @@ html.work-log-highlights-pending .work-log-card[data-highlight="false"] {
   border: 1px solid #272b2d;
   border-radius: 8px;
   color: var(--text-color);
-  text-decoration: none;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-/* Override typography.css global a:hover underline so cards stay quiet on hover. */
-.work-log-card:is(:hover, :focus-visible) {
-  text-decoration: none;
+.work-log-card:hover {
   background: #202426;
   border-color: #363c3e;
-}
-
-.work-log-card:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .work-log-header {
@@ -232,7 +224,7 @@ html.work-log-highlights-pending .work-log-card[data-highlight="false"] {
   transition: color 150ms ease;
 }
 
-.work-log-card:is(:hover, :focus-visible) .work-log-title {
+.work-log-card:hover .work-log-title {
   color: #ffffff;
 }
 
@@ -289,14 +281,32 @@ html.work-log-highlights-pending .work-log-card[data-highlight="false"] {
 }
 
 .work-log-watch {
+  /* NOTE: Padding is the hit target. Negative margin cancels it so the label stays aligned with the date and no button fill appears. Right and bottom reach the card edge; left uses the empty footer. */
+  display: inline-block;
+  margin: -1.5rem -1.2rem -0.8rem -4.5rem;
+  padding: 1.5rem 1.2rem 0.8rem 4.5rem;
+  background: none;
   font-size: 0.75rem;
+  line-height: 1.4;
   color: var(--primary);
+  text-decoration: none;
   opacity: 0;
   transition: opacity 150ms ease;
 }
 
-.work-log-card:is(:hover, :focus-visible) .work-log-watch {
+/* The label is the only link, and it stays hidden until the card is hovered or the link is focused. */
+.work-log-card:hover .work-log-watch,
+.work-log-watch:focus-visible {
   opacity: 1;
+}
+
+.work-log-watch:hover {
+  text-decoration: underline;
+}
+
+.work-log-watch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .work-log-empty {
